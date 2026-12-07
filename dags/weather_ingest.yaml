@@ -1,8 +1,16 @@
 description: "Ingest only: the extract Lambda writes the last LOOKBACK_DAYS days of Open-Meteo data to S3, then dlt loads the new files into Postgres."
 params:
   - LOOKBACK_DAYS: 7
+  - PARENT_DAG_RUN: "" # "<dag>/<run id>" of the DAG that called this one, for lineage
   - DATA_INGESTION_REF: main
   - INGEST_FUNCTION: mdb-prod-ingest-open-meteo
+
+# Reports this run to Marmot; Dagu does not give sub-DAGs the base config's handlers, so each DAG declares them.
+handler_on:
+  init:
+    run: /opt/dlt/bin/python /opt/lineage/dag_run.py start
+  exit:
+    run: /opt/dlt/bin/python /opt/lineage/dag_run.py end
 
 steps:
   - id: clone

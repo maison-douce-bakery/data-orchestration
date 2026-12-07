@@ -1,7 +1,15 @@
 description: "Build the warehouse from data-transform: deps, then one dbt build that runs seeds, snapshots and models in dependency order. Also sends lineage to Marmot when Marmot is reachable."
 params:
   - DBT_REF: main
+  - PARENT_DAG_RUN: "" # "<dag>/<run id>" of the DAG that called this one, for lineage
   - DBT_ARGS: "" # extra dbt build arguments, e.g. --select stg_open_meteo__hourly_weather+ branch_locations
+
+# Reports this run to Marmot; Dagu does not give sub-DAGs the base config's handlers, so each DAG declares them.
+handler_on:
+  init:
+    run: /opt/dlt/bin/python /opt/lineage/dag_run.py start
+  exit:
+    run: /opt/dlt/bin/python /opt/lineage/dag_run.py end
 
 steps:
   - id: clone
