@@ -21,8 +21,6 @@ steps:
     working_dir: /tmp/data-transform
     env:
       - OPENLINEAGE_NAMESPACE: prod
-      # Links every dbt job to this DAG run in Marmot.
-      - OPENLINEAGE_PARENT_ID: "prod/dbt_build/${DAG_RUN_ID}"
       - OPENLINEAGE__TRANSPORT__TYPE: http
       - OPENLINEAGE__TRANSPORT__TIMEOUT: "5"
       - OPENLINEAGE__TRANSPORT__RETRY__TOTAL: "0"
@@ -35,5 +33,9 @@ steps:
         exec dbt build ${DBT_ARGS}
       fi
       export OPENLINEAGE__TRANSPORT__URL="${MARMOT_URL}" OPENLINEAGE__TRANSPORT__AUTH__API_KEY="$token"
+      # Links every dbt job to this DAG run in Marmot. OpenLineage run ids are UUIDs and Dagu's are not, so one is
+      # derived from the Dagu id, the same way data-ingestion does it.
+      parent=$(/opt/dbt/bin/python -c 'import os, uuid; print(uuid.uuid5(uuid.NAMESPACE_URL, "dagu:" + os.environ["DAG_RUN_ID"]))') \
+        && export OPENLINEAGE_PARENT_ID="prod/dbt_build/$parent"
       exec /opt/dbt/bin/dbt-ol build ${DBT_ARGS}
     timeout_sec: 1800 # seconds
