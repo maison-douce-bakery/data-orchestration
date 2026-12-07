@@ -6,16 +6,23 @@ params:
   - DATA_INGESTION_REF: main
   - DBT_REF: main
 
+# Reports this run to Marmot; Dagu does not give sub-DAGs the base config's handlers, so each DAG declares them.
+handler_on:
+  init:
+    run: /opt/dlt/bin/python /opt/lineage/dag_run.py start
+  exit:
+    run: /opt/dlt/bin/python /opt/lineage/dag_run.py end
+
 steps:
   - id: ingest
     action: dag.run
     with:
       dag: weather_ingest
-      params: "LOOKBACK_DAYS=${LOOKBACK_DAYS} DATA_INGESTION_REF=${DATA_INGESTION_REF}"
+      params: "LOOKBACK_DAYS=${LOOKBACK_DAYS} DATA_INGESTION_REF=${DATA_INGESTION_REF} PARENT_DAG_RUN=${DAG_NAME}/${DAG_RUN_ID}"
 
   - id: build
     depends: [ingest]
     action: dag.run
     with:
       dag: dbt_build
-      params: "DBT_REF=${DBT_REF}"
+      params: "DBT_REF=${DBT_REF} PARENT_DAG_RUN=${DAG_NAME}/${DAG_RUN_ID}"
