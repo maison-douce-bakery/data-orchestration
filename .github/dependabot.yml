@@ -39,3 +39,6 @@ updates:
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
       - dependency-name: "openlineage-*"
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "botocore"
+      - dependency-name: "aiobotocore"
+      - dependency-name: "s3fs"
