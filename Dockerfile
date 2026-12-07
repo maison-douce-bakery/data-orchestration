@@ -1,11 +1,11 @@
-FROM ghcr.io/astral-sh/uv:0.13.10@sha256:a3ea1357342c1a4bf9a0c53a3deb1b55379aefa037338d8113d5771efa01774f AS uv
+FROM ghcr.io/astral-sh/uv:0.13.13@sha256:b22461f453ec935bce4a4c3f81f6a0b108868936a28d19ba268187a561bb27af AS uv
 
 # openlineage-dbt needs openlineage-sql, which has no musl wheel on PyPI: build it here. Keep the pin equal to openlineage-dbt.
-FROM rust:1-alpine@sha256:8d0e82abfdf9a38071e07cabc5afba4ddbe077631a80e4e742a760c38beadc33 AS sqlwheel
+FROM rust:1-alpine@sha256:18f976945a72e7862f00f6aa3b3c96e4abb0db4316dbb098498b0eb1b936c915 AS sqlwheel
 RUN apk add --no-cache python3 py3-pip build-base maturin \
     && pip wheel --no-deps -w /wheels openlineage-sql==1.55.0
 
-FROM ghcr.io/dagucloud/dagu:2.27.0-alpine@sha256:bfe39d9ee261fcb69992308ef0419229e31ced8474032a9f507181b3edc86787
+FROM ghcr.io/dagucloud/dagu:2.28.1-alpine@sha256:0f326b647a533f0c7961a02e2e2081c3661972d8eff0dc170ad357cde9587b34
 
 # The image holds only tools: DAGs come from Git Sync and the dbt project is cloned at run time.
 # dbt does not support the base image's Python 3.14, so uv installs a pinned Python 3.12 for it.
