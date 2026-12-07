@@ -23,6 +23,9 @@ RUN UV_PYTHON_INSTALL_DIR=/opt/python uv venv --python 3.12.16 --no-config /opt/
     && rm -rf /tmp/wheels /tmp/requirements.txt /tmp/requirements-load.txt /usr/local/bin/uv \
     && ln -s /opt/dbt/bin/dbt /usr/local/bin/dbt
 
+# Called by the init and exit handlers of every DAG.
+COPY lineage/ /opt/lineage/
+
 ENV PATH="/opt/dbt/bin:${PATH}" \
     DBT_TARGET_PATH=/tmp/dbt/target \
     DBT_LOG_PATH=/tmp/dbt/logs \
