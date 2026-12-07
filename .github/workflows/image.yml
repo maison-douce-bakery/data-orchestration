@@ -25,7 +25,7 @@ jobs:
         run: docker build -t dagu-dbt:ci .
 
       - name: check tools
-        run: docker run --rm dagu-dbt:ci sh -c 'git --version && dbt --version'
+        run: docker run --rm dagu-dbt:ci sh -c 'git --version && dbt --version && DAG_NAME=ci DAG_RUN_ID=ci /opt/dlt/bin/python /opt/lineage/dag_run.py start'
 
       - name: validate DAGs
         run: |
