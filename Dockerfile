@@ -1,7 +1,7 @@
-FROM ghcr.io/astral-sh/uv:0.13.13@sha256:b22461f453ec935bce4a4c3f81f6a0b108868936a28d19ba268187a561bb27af AS uv
+FROM ghcr.io/astral-sh/uv:0.14.0@sha256:63f073253f2826c7776cfd6072c08003422c4ada0ed87c7edc734ad2358f2c7f AS uv
 
 # openlineage-dbt needs openlineage-sql, which has no musl wheel on PyPI: build it here. Keep the pin equal to openlineage-dbt.
-FROM rust:1-alpine@sha256:18f976945a72e7862f00f6aa3b3c96e4abb0db4316dbb098498b0eb1b936c915 AS sqlwheel
+FROM rust:1-alpine@sha256:8d4d01b8a90fa378730b35ca7a07c6dae02c95a3b4ca5e4905807206f26ae997 AS sqlwheel
 RUN apk add --no-cache python3 py3-pip build-base maturin \
     && pip wheel --no-deps -w /wheels openlineage-sql==1.55.0
 
